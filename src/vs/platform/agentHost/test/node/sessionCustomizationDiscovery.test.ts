@@ -1549,6 +1549,7 @@ suite('SessionCustomizationDiscovery', () => {
 		const secondWorkspace = URI.from({ scheme: Schemas.inMemory, path: '/repo/extensions' });
 		const parentRule = await seed('/home/.github/instructions/parent.instructions.md', 'parent');
 		const localRule = await seed('/home/project/.github/instructions/local.instructions.md', 'local');
+		const parentAgents = await seed('/home/AGENTS.md', 'parent agents');
 		const nestedAgents = await seed('/repo/extensions/AGENTS.md', 'nested');
 		const secondRule = await seed('/repo/.github/instructions/second.instructions.md', 'second');
 		await seed('/home/project/.github/instructions/parent.instructions.md', 'unrelated local file');
@@ -1574,6 +1575,7 @@ suite('SessionCustomizationDiscovery', () => {
 							{ id: 'parent', label: 'parent', sourcePath: '.github/instructions/parent.instructions.md', type: 'vscode', location: 'repository', projectPath: firstWorkspace.fsPath },
 							{ id: 'local', label: 'local', sourcePath: '.github/instructions/local.instructions.md', type: 'vscode', location: 'working-directory', projectPath: firstWorkspace.fsPath },
 							{ id: 'missing', label: 'missing', sourcePath: '.github/instructions/missing.instructions.md', type: 'vscode', location: 'repository', projectPath: firstWorkspace.fsPath },
+							{ id: 'parentAgents', label: 'agents', sourcePath: 'AGENTS.md', type: 'repo', location: 'repository', projectPath: firstWorkspace.fsPath },
 							{ id: 'agents', label: 'agents', sourcePath: 'extensions/AGENTS.md', type: 'model', location: 'working-directory', projectPath: secondWorkspace.fsPath },
 							{ id: 'second', label: 'second', sourcePath: '.github/instructions/second.instructions.md', type: 'vscode', location: 'repository', projectPath: secondWorkspace.fsPath },
 						]
@@ -1586,7 +1588,7 @@ suite('SessionCustomizationDiscovery', () => {
 		const customizations = await discovery.discover(client, CancellationToken.None);
 		assert.deepStrictEqual(
 			customizations.filter(customization => customization.contents === 'rule').flatMap(customization => (customization.children ?? []).map(child => child.uri)).sort(),
-			[parentRule, localRule, inMemoryPathToUri('/home/.github/instructions/missing.instructions.md'), nestedAgents, secondRule].map(uri => uri.toString()).sort(),
+			[parentRule, localRule, inMemoryPathToUri('/home/.github/instructions/missing.instructions.md'), parentAgents, nestedAgents, secondRule].map(uri => uri.toString()).sort(),
 		);
 	});
 
